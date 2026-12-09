@@ -75,6 +75,9 @@ ecs-specialization-course-landing-page/
 │   ├── age-gate.ts             # Signed cookie mint + verify
 │   ├── ebook.ts                # JWT mint + verify
 │   ├── inbox.ts                # HMAC-signed outbound webhook
+│   ├── inbox-contract.ts       # The Inbox's field limits + toInboxContract shaping
+│   ├── lead-fields.ts          # Lead name/email rules shared by the form and the action
+│   ├── lead-inbox.ts           # Send a lead, stamp sent_to_inbox_at, log refusals
 │   └── sentry-scrub.ts         # beforeSend PII/credential scrubber
 ├── instrumentation.ts          # Sentry per-runtime load + onRequestError
 ├── instrumentation-client.ts   # Browser-runtime Sentry init
@@ -82,6 +85,7 @@ ecs-specialization-course-landing-page/
 ├── sentry.edge.config.ts       # Edge-runtime Sentry init (DSN-guarded)
 ├── tests/sentry-scrub.test.ts  # Vitest suite for the scrubber
 ├── tests/health-route.test.ts  # Vitest suite for /api/health (leak assertions)
+├── tests/inbox-contract.test.ts # Vitest suite for the Inbox contract guards
 ├── proxy.ts                    # Next 16 age-gate enforcement
 ├── scripts/validate-env.ts     # Eager build-time env validation
 └── drizzle.config.ts           # drizzle-kit config

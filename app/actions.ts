@@ -2,17 +2,21 @@
 
 import { after } from 'next/server';
 import { headers } from 'next/headers';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { verifyRecaptcha } from '@/lib/recaptcha';
 import { verifyAgeGate } from '@/lib/age-gate';
-import { postToInbox } from '@/lib/inbox';
+import { deliverLeadToInbox } from '@/lib/lead-inbox';
+import { leadEmail, leadName } from '@/lib/lead-fields';
 import { safeWrite } from '@/lib/db-safe';
 import { getDb } from '@/lib/db';
 import { lead } from '@/db/schema';
 
+// Name and email use the shared rules in lib/lead-fields.ts (the WitUS Inbox's own email rule,
+// including its 255-character cap), so nothing saved here is refused by the Inbox later.
 const submissionSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  name: z.string().trim().min(1).max(120),
+  email: leadEmail,
+  name: leadName,
   phone: z
     .string()
     .trim()
@@ -40,7 +44,13 @@ export async function submitLead(input: SubmissionInput): Promise<SubmissionResu
   // 1. Zod-validate
   const parsed = submissionSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, code: 'invalid', message: 'Please fill out all required fields correctly.' };
+    // Name the field when it is the email or name, so the visitor knows what to fix.
+    const fieldIssue = parsed.error.issues.find((i) => i.path[0] === 'email' || i.path[0] === 'name');
+    return {
+      ok: false,
+      code: 'invalid',
+      message: fieldIssue?.message ?? 'Please fill out all required fields correctly.',
+    };
   }
   const data = parsed.data;
 
@@ -107,29 +117,34 @@ export async function submitLead(input: SubmissionInput): Promise<SubmissionResu
     return { ok: false, code: inserted.code === 'duplicate' ? 'duplicate' : 'server-error', message };
   }
 
-  const leadId = inserted.data[0]!.id;
-  // leadId reserved for future per-lead correlation; ebook download is now
+  // Used to stamp sent_to_inbox_at once the Inbox has the lead. The ebook download is
   // public-and-decoupled (no per-lead URL minted).
-  void leadId;
+  const leadId = inserted.data[0]!.id;
 
-  // 6. Fire inbox webhook in the background
+  // 6. Fire inbox webhook in the background. On delivery, stamp lead.sent_to_inbox_at so
+  // unsent leads can be listed; a refusal is logged with form_type and status only.
   after(async () => {
-    const result = await postToInbox({
-      form_type: 'specialization-lead',
-      submitter_email: data.email,
-      submitter_name: data.name,
-      priority: 'high',
-      payload: {
-        phone: data.phone,
-        interest: data.interest,
-        industry_roles: data.industryRoles,
-        recaptcha_score: captcha.score,
-        age_attested: true,
+    await deliverLeadToInbox(
+      {
+        form_type: 'specialization-lead',
+        submitter_email: data.email,
+        submitter_name: data.name,
+        priority: 'high',
+        payload: {
+          phone: data.phone,
+          interest: data.interest,
+          industry_roles: data.industryRoles,
+          recaptcha_score: captcha.score,
+          age_attested: true,
+        },
       },
-    });
-    if (!result.ok) {
-      console.error('[lead.submit] inbox webhook failed:', result.detail);
-    }
+      {
+        markSent: () =>
+          safeWrite('lead.mark-sent-to-inbox', () =>
+            db.update(lead).set({ sentToInboxAt: new Date() }).where(eq(lead.id, leadId)),
+          ),
+      },
+    );
   });
 
   // 7. Redirect target carries just the email for /thanks UX. Ebook download
