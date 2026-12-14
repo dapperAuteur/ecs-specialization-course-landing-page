@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getEnv } from './env';
+import { toInboxContract, type InboxSubmission } from './inbox-contract';
 
 /**
  * Outbound HMAC-signed webhook to inbox.witus.online/api/ingest.
@@ -14,19 +15,21 @@ import { getEnv } from './env';
  *     X-Witus-Signature:   <hex HMAC-SHA256 over `${ts}.${rawBody}`
  *                           keyed on INBOX_INGEST_SECRET>
  *   Body:
- *     {form_type, submitter_email, submitter_name, priority, payload}
+ *     {form_type, submitter_email?, submitter_name?, priority, payload}
+ *
+ * Every body goes through `toInboxContract` (lib/inbox-contract.ts) first, so a blank name or
+ * an address the Inbox would refuse is left out instead of costing the whole submission a 400.
  *
  * Dev fallback: when INBOX_* env vars are unset and NODE_ENV is
  * 'development', skip the network call and return ok:true with a
  * dev-log marker. Production paths fail closed.
+ *
+ * Logging: form_type, priority and HTTP status only. Never the email, name,
+ * body, secret or signature.
  */
 
-export interface IngestPayload {
+export interface IngestPayload extends InboxSubmission {
   form_type: 'specialization-lead';
-  submitter_email: string;
-  submitter_name: string;
-  priority: 'high' | 'normal' | 'low';
-  payload: Record<string, unknown>;
 }
 
 export interface IngestResult {
@@ -73,7 +76,6 @@ export async function postToInbox(payload: IngestPayload): Promise<IngestResult>
     if (process.env.NODE_ENV === 'development') {
       console.log('[inbox] dev-log fallback (INBOX_* env unset):', {
         form_type: payload.form_type,
-        submitter_email: payload.submitter_email,
         priority: payload.priority,
       });
       return { ok: true, detail: 'dev-log' };
@@ -81,7 +83,7 @@ export async function postToInbox(payload: IngestPayload): Promise<IngestResult>
     return { ok: false, detail: 'INBOX_* env vars missing' };
   }
 
-  const rawBody = JSON.stringify(payload);
+  const rawBody = JSON.stringify(toInboxContract(payload));
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const signature = signRequest(timestamp, rawBody, config.secret);
 

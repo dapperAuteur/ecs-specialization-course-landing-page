@@ -26,6 +26,7 @@ This version (Next 16) has breaking changes. APIs, conventions, and file structu
 - PII-safe DB writes via `lib/db-safe.ts`. Never call Drizzle insert directly from a server action
 - Secrets via `lib/env.ts` (Zod, lazy). Eager validation at build via `scripts/validate-env.ts`. Never commit `.env*` except `.env.example`
 - HMAC-signed outbound webhook to `inbox.witus.online/api/ingest` (5-min skew, constant-time compare)
+- The Inbox refuses a whole submission when one top-level field breaks its schema. Lead name and email rules live in `lib/lead-fields.ts` (the Inbox's own email rule, 255 cap), every body goes through `toInboxContract` (`lib/inbox-contract.ts`), and `lib/lead-inbox.ts` stamps `lead.sent_to_inbox_at` on delivery and logs a refusal with form_type and status only. Priority is `normal` or `high`, nothing else
 - Next 16 → use `proxy.ts`, not `middleware.ts`
 - `plans/` is gitignored; `_archive/` is gitignored. **Never push to `main`.** User reviews + pushes
 - **Branches stay small.** One focused change per branch. Split UI from backend, refactor from new feature, page A from page B. When in doubt, queue multiple branches. Multi-feature branches make review heavy and rollback expensive.

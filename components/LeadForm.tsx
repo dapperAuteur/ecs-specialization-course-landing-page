@@ -10,10 +10,13 @@ import { ArrowRight, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
 import { submitLead, type SubmissionResult } from '@/app/actions';
 import { capture } from '@/lib/analytics/capture';
 import { EVENTS } from '@/lib/analytics/events';
+import { leadEmail, leadName } from '@/lib/lead-fields';
 
+// Same name and email rules as the server action (lib/lead-fields.ts), so the visitor sees the
+// problem here instead of after a round trip.
 const formSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
-  name: z.string().trim().min(1, 'Name is required').max(120),
+  email: leadEmail,
+  name: leadName,
   phone: z.string().trim().max(40).optional().or(z.literal('')),
   interest: z.enum(['', 'fitness', 'nutrition', 'neuroscience', 'complete', 'business']).optional(),
   industryRoles: z.array(z.string()).default([]),
