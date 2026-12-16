@@ -23,7 +23,7 @@ Sits alongside [CentenarianOS](https://centenarianos.com) (the longevity OS that
 | Bot check | Google reCAPTCHA v3 |
 | Compliance | 21+ signed-cookie age-gate via `proxy.ts` |
 | Webhook | HMAC-SHA256 to `inbox.witus.online/api/ingest` |
-| Ebook delivery | Signed JWT (24h) via `/ebook/[slug]` route |
+| Ebook delivery | Not yet: `/ebook/[slug]` answers 404 with a plain page for every slug until the preview PDF exists and passes review (2026-12-15). The delivery code (age-gated stream + `download_log`) is in git history at `5c99ba9` |
 | Health check | Uncached `/api/health`, probes Neon with `select 1` |
 | Analytics | Vercel Analytics |
 | Error monitoring | Better Stack via the Sentry SDK, inert unless a DSN is set |
@@ -55,13 +55,13 @@ ecs-specialization-course-landing-page/
 │   ├── sitemap.ts, robots.ts   # SEO
 │   ├── globals.css
 │   ├── actions.ts              # submitLead server action
-│   ├── thanks/page.tsx         # Post-submit confirmation + ebook download CTA
+│   ├── thanks/page.tsx         # Post-submit confirmation (no ebook link while the ebook is not available)
 │   ├── age-gate/
 │   │   ├── page.tsx            # 21+ attestation
 │   │   ├── actions.ts          # attestAdult: sets signed cookie
 │   │   └── under-21/page.tsx   # Terminal dead-end
 │   ├── api/health/route.ts     # Uptime health check (GET + HEAD, never cached)
-│   ├── ebook/[slug]/route.ts   # Signed-JWT PDF delivery
+│   ├── ebook/[slug]/route.ts   # 404 page for every slug until the preview ebook passes review
 │   └── ebooks/                 # Non-public PDF storage (drop <slug>.pdf here)
 ├── components/                 # Hero, Stats, ProblemStatement, CourseFeatures,
 │                               # CourseCurriculum, SpecializationTracks,
