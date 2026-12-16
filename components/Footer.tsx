@@ -83,11 +83,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/ebook/ecs-specialization" className={linkClasses}>
-                  Free preview ebook
-                </Link>
-              </li>
-              <li>
                 <Link href="/#lead-form" className={linkClasses}>
                   Notify me when enrollment opens
                 </Link>

@@ -6,9 +6,10 @@ import Link from 'next/link';
  * lost visitor sees the site's shell (witus docs/shared-ui-ux-dx.md, "Error pages keep the app
  * shell"). This site has no accounts, so there is no Sign in control.
  */
+// The nav link to the preview ebook returns when the PDF exists and has passed review
+// (2026-12-15, see app/ebook/[slug]/route.ts).
 const NAV_LINKS = [
   { href: '/#faq', label: 'FAQ' },
-  { href: '/ebook/ecs-specialization', label: 'Free ebook' },
   { href: '/#lead-form', label: 'Notify me' },
   { href: '/safety', label: 'Safety' },
 ] as const;
