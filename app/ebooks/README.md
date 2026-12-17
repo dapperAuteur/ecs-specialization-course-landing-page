@@ -1,5 +1,12 @@
 # Ebook PDFs
 
+**Since 2026-12-15 the route answers 404 for every slug, even when a PDF is
+present here.** A PDF dropped in this directory is not served until it has
+passed the course's review standard (every claim traced to the source it
+cites) and the delivery code is restored from git history (commit `5c99ba9`,
+`app/ebook/[slug]/route.ts`). The rest of this file describes that delivery
+design so it is ready when the PDF is.
+
 Drop ebook PDFs here as `<slug>.pdf`. The route at
 [`app/ebook/[slug]/route.ts`](../ebook/[slug]/route.ts) reads from this
 directory and streams the file.

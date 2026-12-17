@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CheckCircle, Download } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import Footer from '@/components/Footer';
 
 export const metadata = {
@@ -35,18 +35,15 @@ export default async function ThanksPage({ searchParams }: ThanksPageProps) {
 
             <div className="bg-slate-50 rounded-lg p-4 sm:p-6 text-left mb-5 sm:mb-6">
               <p className="text-slate-700 text-sm sm:text-base">
-                Look for an email from us when the May 2026 cohort opens for sign-ups. In the
-                meantime, the preview ebook is yours to read.
+                Look for an email from us when the May 2026 cohort opens for sign-ups.
+              </p>
+              {/* The preview ebook link returns when the PDF exists and has passed the course's
+                  review standard (2026-12-15); until then the route answers 404. */}
+              <p className="mt-3 text-slate-600 text-sm">
+                The preview ebook is not available yet. It is published once it passes the
+                course&apos;s review standard.
               </p>
             </div>
-
-            <a
-              href="/ebook/ecs-specialization"
-              className="inline-flex items-center justify-center gap-2 min-h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 mb-5 sm:mb-6"
-            >
-              <Download className="w-5 h-5" aria-hidden="true" />
-              <span>Download the preview ebook</span>
-            </a>
 
             <div>
               <Link
